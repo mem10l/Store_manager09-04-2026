@@ -14,29 +14,32 @@ $result = $conn->query("
     LEFT JOIN `orders` o ON c.customer_id = o.customer_id
     ORDER BY c.surname, c.name, o.date
 ");
-
-$customers = [];
-while ($row = $result->fetch_assoc()) {
-    $cid = $row['customer_id'];
-    if (!isset($customers[$cid])) {
-        $customers[$cid] = [
-            'name'       => $row['name'],
-            'surname'    => $row['surname'],
-            'email'      => $row['email'],
-            'points'     => $row['points'],
-            'orders'     => []
-        ];
+function groupCustomersWithOrders(mysqli_result $result): array {
+    $customers = [];
+    while ($row = $result->fetch_assoc()) {
+        $cid = $row['customer_id'];
+        if (!isset($customers[$cid])) {
+            $customers[$cid] = [
+                'name'       => $row['name'],
+                'surname'    => $row['surname'],
+                'email'      => $row['email'],
+                'points'     => $row['points'],
+                'orders'     => []
+            ];
+        }
+        if ($row['order_id']) {
+            $customers[$cid]['orders'][] = [
+                'order_id'      => $row['order_id'],
+                'date'          => $row['date'],
+                'status'        => $row['status'],
+                'comment'       => $row['comment'],
+                'delivery_date' => $row['delivery_date']
+            ];
+        }
     }
-    if ($row['order_id']) {
-        $customers[$cid]['orders'][] = [
-            'order_id'      => $row['order_id'],
-            'date'          => $row['date'],
-            'status'        => $row['status'],
-            'comment'       => $row['comment'],
-            'delivery_date' => $row['delivery_date']
-        ];
-    }
+    return $customers;
 }
+$customers = groupCustomersWithOrders($result);
 $conn->close();
 
 // Build rows
