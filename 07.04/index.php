@@ -25,7 +25,7 @@ class Customer {
 
         if (empty($this->orders)) {
             return $html . "<p><i>No orders.</i></p>";
-        }
+        }   
 
         $rows = "";
         foreach ($this->orders as $o) {
